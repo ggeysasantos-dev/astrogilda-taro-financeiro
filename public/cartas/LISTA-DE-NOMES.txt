@@ -1,0 +1,78 @@
+o-louco.jpg  →  O Louco
+o-mago.jpg  →  O Mago
+a-sacerdotisa.jpg  →  A Sacerdotisa
+a-imperatriz.jpg  →  A Imperatriz
+o-imperador.jpg  →  O Imperador
+o-hierofante.jpg  →  O Hierofante
+os-enamorados.jpg  →  Os Enamorados
+o-carro.jpg  →  O Carro
+a-forca.jpg  →  A Força
+o-eremita.jpg  →  O Eremita
+a-roda-da-fortuna.jpg  →  A Roda da Fortuna
+a-justica.jpg  →  A Justiça
+o-enforcado.jpg  →  O Enforcado
+a-morte.jpg  →  A Morte
+a-temperanca.jpg  →  A Temperança
+o-diabo.jpg  →  O Diabo
+a-torre.jpg  →  A Torre
+a-estrela.jpg  →  A Estrela
+a-lua.jpg  →  A Lua
+o-sol.jpg  →  O Sol
+o-julgamento.jpg  →  O Julgamento
+o-mundo.jpg  →  O Mundo
+as-de-copas.jpg  →  Ás de Copas
+dois-de-copas.jpg  →  Dois de Copas
+tres-de-copas.jpg  →  Três de Copas
+quatro-de-copas.jpg  →  Quatro de Copas
+cinco-de-copas.jpg  →  Cinco de Copas
+seis-de-copas.jpg  →  Seis de Copas
+sete-de-copas.jpg  →  Sete de Copas
+oito-de-copas.jpg  →  Oito de Copas
+nove-de-copas.jpg  →  Nove de Copas
+dez-de-copas.jpg  →  Dez de Copas
+valete-de-copas.jpg  →  Valete de Copas
+cavaleiro-de-copas.jpg  →  Cavaleiro de Copas
+rainha-de-copas.jpg  →  Rainha de Copas
+rei-de-copas.jpg  →  Rei de Copas
+as-de-espadas.jpg  →  Ás de Espadas
+dois-de-espadas.jpg  →  Dois de Espadas
+tres-de-espadas.jpg  →  Três de Espadas
+quatro-de-espadas.jpg  →  Quatro de Espadas
+cinco-de-espadas.jpg  →  Cinco de Espadas
+seis-de-espadas.jpg  →  Seis de Espadas
+sete-de-espadas.jpg  →  Sete de Espadas
+oito-de-espadas.jpg  →  Oito de Espadas
+nove-de-espadas.jpg  →  Nove de Espadas
+dez-de-espadas.jpg  →  Dez de Espadas
+valete-de-espadas.jpg  →  Valete de Espadas
+cavaleiro-de-espadas.jpg  →  Cavaleiro de Espadas
+rainha-de-espadas.jpg  →  Rainha de Espadas
+rei-de-espadas.jpg  →  Rei de Espadas
+as-de-paus.jpg  →  Ás de Paus
+dois-de-paus.jpg  →  Dois de Paus
+tres-de-paus.jpg  →  Três de Paus
+quatro-de-paus.jpg  →  Quatro de Paus
+cinco-de-paus.jpg  →  Cinco de Paus
+seis-de-paus.jpg  →  Seis de Paus
+sete-de-paus.jpg  →  Sete de Paus
+oito-de-paus.jpg  →  Oito de Paus
+nove-de-paus.jpg  →  Nove de Paus
+dez-de-paus.jpg  →  Dez de Paus
+valete-de-paus.jpg  →  Valete de Paus
+cavaleiro-de-paus.jpg  →  Cavaleiro de Paus
+rainha-de-paus.jpg  →  Rainha de Paus
+rei-de-paus.jpg  →  Rei de Paus
+as-de-ouros.jpg  →  Ás de Ouros
+dois-de-ouros.jpg  →  Dois de Ouros
+tres-de-ouros.jpg  →  Três de Ouros
+quatro-de-ouros.jpg  →  Quatro de Ouros
+cinco-de-ouros.jpg  →  Cinco de Ouros
+seis-de-ouros.jpg  →  Seis de Ouros
+sete-de-ouros.jpg  →  Sete de Ouros
+oito-de-ouros.jpg  →  Oito de Ouros
+nove-de-ouros.jpg  →  Nove de Ouros
+dez-de-ouros.jpg  →  Dez de Ouros
+valete-de-ouros.jpg  →  Valete de Ouros
+cavaleiro-de-ouros.jpg  →  Cavaleiro de Ouros
+rainha-de-ouros.jpg  →  Rainha de Ouros
+rei-de-ouros.jpg  →  Rei de Ouros

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarô Financeiro — Astrogilda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#0f7a5c; --dourado:#b8862b; --ouro:#d4a13a; --lilas:#7a4fa3; --coral:#e0735a; --texto:#3b2f4a; --suave:#8a7a99; --linha:#ecd9a8; }
+  * { box-sizing:border-box }
+  body { margin:0; font-family:Manrope,sans-serif; color:var(--texto); min-height:100vh;
+    background: radial-gradient(circle at 15% 0%, #fdf0cf, transparent 45%), radial-gradient(circle at 95% 25%, #efe2fb, transparent 40%),
+      radial-gradient(circle at 5% 95%, #dff5ea, transparent 40%), #fffaf1; }
+  .wrap { max-width:980px; margin:auto; padding:28px 18px 60px }
+  header { text-align:center; margin-bottom:26px }
+  .marca { font-family:Marcellus,serif; letter-spacing:.45em; color:var(--dourado); font-size:.9rem }
+  h1 { font-family:'Cormorant Garamond',serif; font-weight:600; color:var(--verde); font-size:2.6rem; margin:6px 0 0 }
+  .sub { font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--lilas); font-size:1.3rem }
+  .painel { background:rgba(255,255,255,.78); border:1px solid var(--linha); border-radius:20px; padding:24px; box-shadow:0 8px 30px rgba(184,134,43,.10) }
+  form { max-width:520px; margin:auto; display:grid; gap:14px }
+  label { font-size:.8rem; font-weight:600; color:var(--lilas); display:block; margin-bottom:5px }
+  input, select, textarea { width:100%; font:inherit; padding:12px 14px; border-radius:12px; border:1px solid #e3d2a6; background:#fffdf7; color:var(--texto) }
+  textarea { min-height:80px; resize:vertical }
+  .dica { font-size:.75rem; color:var(--suave); margin-top:4px }
+  button { font:inherit; font-weight:600; border:0; border-radius:30px; padding:14px 22px; cursor:pointer; color:#fff;
+    background:linear-gradient(135deg,#12916d,#0f7a5c); box-shadow:0 6px 18px rgba(15,122,92,.25) }
+  button:disabled { opacity:.55; cursor:wait }
+  .btn-sec { background:linear-gradient(135deg,#e8b84f,#c99331) }
+  .erro { color:#c0442b; font-size:.9rem; text-align:center; min-height:1.2em }
+  .oculto { display:none !important }
+  /* mesa */
+  .grupo { margin:18px 0; padding:16px; border-radius:18px; background:rgba(255,255,255,.65); border:1px solid var(--linha) }
+  .grupo h2 { font-family:Marcellus,serif; font-weight:400; font-size:1.05rem; color:var(--lilas); text-align:center; margin:0 0 12px }
+  .grupo h2 em { color:var(--coral); font-size:.85rem }
+  .cartas { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+  .slot { text-align:center; perspective:900px }
+  .pos { font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--dourado); margin-bottom:6px }
+  .carta { width:100%; max-width:130px; aspect-ratio:7/12; margin:auto; position:relative; transform-style:preserve-3d; transition:transform .9s ease }
+  .carta.virada { transform:rotateY(180deg) }
+  .face { position:absolute; inset:0; border-radius:10px; backface-visibility:hidden; overflow:hidden; box-shadow:0 6px 14px rgba(59,47,74,.15) }
+  .verso { background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.35) 0 18%, transparent 19%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 6px, transparent 6px 12px),
+      linear-gradient(135deg,#9b72c7,#0f7a5c); border:4px solid #e8c063 }
+  .frente { transform:rotateY(180deg); background:linear-gradient(135deg,#f6d77a,#d4a13a); padding:5px }
+  .frente .in { height:100%; border-radius:6px; background:#fffdf6; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:10px 4px }
+  .frente img { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block }
+  .frente.inv .conteudo { transform:rotate(180deg); height:100% }
+  .num { font-family:Marcellus,serif; color:var(--dourado); font-size:.8rem }
+  .sim { width:34%; aspect-ratio:1; border:2px solid var(--verde); border-radius:50%; display:flex; align-items:center; justify-content:center }
+  .sim::after { content:""; width:35%; aspect-ratio:1; border-radius:50%; background:var(--ouro) }
+  .nm { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:.95rem; line-height:1.1 }
+  .Copas .in { background:linear-gradient(#ffe6dd,#fffdf6) } .Espadas .in { background:linear-gradient(#e3eefb,#fffdf6) }
+  .Paus .in { background:linear-gradient(#ffefd6,#fffdf6) } .Ouros .in { background:linear-gradient(#dff4e9,#fffdf6) } .Maior .in { background:linear-gradient(#f1e6ff,#fffdf6) }
+  .ori { font-size:.75rem; font-weight:600; margin-top:8px; color:var(--verde); opacity:0; transition:opacity .5s .6s }
+  .ori.i { color:var(--coral) } .revelada .ori { opacity:1 }
+  .status { text-align:center; margin:22px 0; font-family:'Cormorant Garamond',serif; font-size:1.35rem; color:var(--lilas) }
+  .status .pontos::after { content:''; animation:pontos 1.4s infinite }
+  @keyframes pontos { 0%{content:''} 33%{content:'.'} 66%{content:'..'} 100%{content:'...'} }
+  /* leitura */
+  .leitura section { margin:22px 0; padding:22px; border-radius:18px; background:rgba(255,255,255,.8); border:1px solid var(--linha) }
+  .leitura .k { font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--coral) }
+  .leitura h3 { font-family:'Cormorant Garamond',serif; font-size:1.7rem; color:var(--verde); margin:4px 0 10px }
+  .leitura h4 { color:var(--lilas); margin:16px 0 6px; font-size:.95rem }
+  .leitura p { line-height:1.7; margin:0 0 10px }
+  .leitura b { color:var(--verde) }
+  .att { background:#fff1ec; border-left:4px solid var(--coral); border-radius:8px; padding:12px 14px; margin-top:12px }
+  .afirm { text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.4rem; color:var(--verde);
+    background:linear-gradient(135deg,rgba(246,215,122,.3),rgba(239,226,251,.6)); border-radius:14px; padding:20px }
+  .acoes { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px }
+  .aviso { font-size:.78rem; color:var(--suave); text-align:center; font-style:italic; margin-top:26px }
+  @media (max-width:560px) { h1 { font-size:2rem } .cartas { gap:8px } .nm { font-size:.75rem } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="marca">✦ ASTROGILDA ✦</div>
+    <h1>Tarô Financeiro</h1>
+    <div class="sub">Os Caminhos da Prosperidade</div>
+  </header>
+
+  <div id="etapa-form" class="painel">
+    <form id="form" autocomplete="off">
+      <div><label for="nome">Nome completo</label><input id="nome" required maxlength="120"></div>
+      <div><label for="nascimento">Data de nascimento</label>
+        <input id="nascimento" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" required></div>
+      <div><label for="genero">Como prefere ser tratado(a) na leitura?</label>
+        <select id="genero"><option value="feminino">No feminino</option><option value="masculino">No masculino</option><option value="">Prefiro não informar</option></select></div>
+      <div><label for="contexto">Quer contar algo sobre sua vida financeira? (opcional)</label>
+        <textarea id="contexto" maxlength="1500" placeholder="Ex.: trabalho por conta própria, quero organizar as contas, estou buscando uma nova fonte de renda..."></textarea>
+        <div class="dica">Quanto mais contexto, mais personalizada fica a leitura. A Astrogilda não inventa nada que você não contar.</div></div>
+      <div class="erro" id="erro"></div>
+      <button id="btn-abrir" type="submit">Abrir a mesa</button>
+    </form>
+  </div>
+
+  <div id="etapa-mesa" class="oculto">
+    <div id="mesa"></div>
+    <div class="status" id="status"></div>
+    <div class="erro" id="erro2"></div>
+    <div class="acoes oculto" id="tentar"><button onclick="lerCartas()">Tentar a leitura novamente</button></div>
+    <div id="leitura" class="leitura"></div>
+  </div>
+</div>
+
+<script>
+let consulta = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const paras = s => String(s).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+// Máscara DD/MM/AAAA (sem calendário, pensando no tablet)
+$('nascimento').addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  e.target.value = v;
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('erro').textContent = '';
+  $('btn-abrir').disabled = true;
+  try {
+    const r = await fetch('/api/consulta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: $('nome').value, nascimento: $('nascimento').value, genero: $('genero').value, contexto: $('contexto').value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível abrir a mesa.');
+    consulta = j;
+    $('etapa-form').classList.add('oculto');
+    $('etapa-mesa').classList.remove('oculto');
+    montarMesa();
+    const leitura = lerCartas();   // a IA começa a ler enquanto as cartas se revelam
+    await revelar();
+    await leitura;
+  } catch (err) {
+    $('erro').textContent = err.message;
+    $('btn-abrir').disabled = false;
+  }
+});
+
+function frenteCarta(c) {
+  const inv = c.orientacao === 'Invertida';
+  const topo = c.arcano === 'Maior' ? c.romano : c.naipe;
+  const moldura = `<div class="in"><div class="num">${topo}</div><div class="sim"></div><div class="nm">${esc(c.nome)}</div></div>`;
+  return `<div class="face frente ${inv ? 'inv' : ''} ${c.naipe || 'Maior'}"><div class="conteudo">
+    <img src="/cartas/${c.imagem}.jpg" alt="${esc(c.nome)}" onerror="this.outerHTML=this.dataset.f" data-f="${esc(moldura)}"></div></div>`;
+}
+
+function montarMesa() {
+  const grupos = [1, 2, 3, 4, 5].map(g => consulta.tiragem.cartas.filter(c => c.grupo === g));
+  $('mesa').innerHTML = grupos.map(cs => `
+    <div class="grupo"><h2>Grupo ${cs[0].grupo} — ${esc(cs[0].pergunta)}${cs[0].periodo ? ` <em>(${cs[0].periodo})</em>` : ''}</h2>
+      <div class="cartas">${cs.map(c => `
+        <div class="slot" id="s${c.posicao}"><div class="pos">Carta ${c.posicao}</div>
+          <div class="carta"><div class="face verso"></div>${frenteCarta(c)}</div>
+          <div class="ori ${c.orientacao === 'Invertida' ? 'i' : ''}">${c.orientacao}</div></div>`).join('')}
+      </div></div>`).join('');
+}
+
+async function revelar() {
+  for (let p = 1; p <= 15; p++) {
+    await espera(p === 1 ? 600 : 420);
+    const s = $('s' + p);
+    s.classList.add('revelada');
+    s.querySelector('.carta').classList.add('virada');
+  }
+}
+
+async function lerCartas() {
+  $('erro2').textContent = '';
+  $('tentar').classList.add('oculto');
+  $('status').innerHTML = 'A Astrogilda está lendo as suas cartas<span class="pontos"></span>';
+  try {
+    const r = await fetch(`/api/consulta/${consulta.id}/interpretar`, { method: 'POST' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro || 'Falha na leitura.');
+    $('status').innerHTML = '';
+    mostrarLeitura(j);
+    baixarPDF();
+  } catch (err) {
+    $('status').innerHTML = '';
+    $('erro2').textContent = err.message;
+    $('tentar').classList.remove('oculto');
+  }
+}
+
+function baixarPDF() {
+  const a = document.createElement('a');
+  a.href = `/api/consulta/${consulta.id}/pdf`;
+  a.download = '';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function mostrarLeitura(r) {
+  const cartas = consulta.tiragem.cartas;
+  const titulos = ['Sua situação financeira atual', 'Possibilidade de melhora a curto prazo', 'Erros e bloqueios financeiros', 'Seu financeiro a longo prazo', 'Conselho financeiro do Tarô'];
+  const perguntas = r.perguntas.map((p, i) => {
+    const cs = cartas.filter(c => c.grupo === i + 1);
+    return `<section><div class="k">Pergunta ${i + 1}</div><h3>${titulos[i]}</h3>
+      <h4>Cartas reveladas</h4><p>${cs.map(c => `${esc(c.nome)} (${c.orientacao.toLowerCase()})`).join(' · ')}</p>
+      <h4>O significado de cada carta</h4>${cs.map((c, k) => `<p><b>${esc(c.nome)}${c.orientacao === 'Invertida' ? ' invertida' : ''}</b> — ${esc(p.significados[k])}</p>`).join('')}
+      <h4>O que as cartas dizem juntas</h4>${paras(p.juntas)}
+      <h4>O que isso significa para você</h4>${paras(p.para_voce)}
+      <div class="att"><b>Ponto de atenção:</b> ${esc(p.atencao)}</div></section>`;
+  }).join('');
+  const d = r.diagnostico;
+  const diag = [['Momento predominante', d.momento], ['Principal bloqueio', d.bloqueio], ['Potencial financeiro', d.potencial], ['Oportunidade não percebida', d.oportunidade], ['Principal alerta', d.alerta]]
+    .map(([k, b]) => `<h4>${k}: ${esc(b.titulo)}</h4>${paras(b.texto)}`).join('');
+  const nomes = ['Reconhecer', 'Reorganizar', 'Movimentar', 'Consolidar'];
+  const plano = r.plano.map((s, i) => `<h4>Semana ${i + 1} — ${nomes[i]}</h4><p><b>Objetivo:</b> ${esc(s.objetivo)}</p>
+    <p>${s.acoes.map((a, k) => `${k + 1}. ${esc(a)}`).join('<br>')}</p><p><i>“${esc(s.pergunta)}”</i></p>`).join('');
+  $('leitura').innerHTML = perguntas +
+    `<section><div class="k">Diagnóstico simbólico</div><h3>O que a mesa inteira revela</h3>${diag}</section>
+     <section><div class="k">Plano de 30 dias</div><h3>Quatro semanas para mudar o rumo</h3>${plano}</section>
+     <section><div class="k">Uma mensagem da Astrogilda</div><h3>Conselho final</h3>${paras(r.conselho_final)}
+       <div class="afirm">“${esc(r.afirmacao)}”</div>
+       <div class="acoes"><button class="btn-sec" onclick="baixarPDF()">Baixar o relatório em PDF</button>
+       <button onclick="location.reload()">Nova consulta</button></div></section>
+     <div class="aviso">Esta consulta utiliza o Tarô como ferramenta simbólica de autoconhecimento e reflexão. As interpretações não constituem previsões garantidas nem substituem orientações financeiras profissionais.</div>`;
+}
+</script>
+</body>
+</html>
