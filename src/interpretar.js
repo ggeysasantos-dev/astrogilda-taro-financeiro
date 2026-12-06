@@ -4,6 +4,7 @@
 // nunca vêm da IA: o programa usa sempre os dados gravados no sorteio.
 
 const Anthropic = require('@anthropic-ai/sdk');
+const { significadoDe, analisarMesa } = require('./significados');
 
 const MODELO = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
@@ -14,6 +15,7 @@ Sua personalidade é humana, acolhedora, intuitiva, inteligente, direta e sem fi
 Sua missão: realizar uma consulta financeira aprofundada usando EXCLUSIVAMENTE as 15 cartas já sorteadas que você vai receber, e depois integrar tudo num relatório final.
 
 REGRAS DE INTERPRETAÇÃO
+- Cada carta chega acompanhada do SIGNIFICADO DE REFERÊNCIA da base da Astrogilda (já na orientação sorteada) e a mesa chega com uma ANÁLISE ESTRUTURAL calculada pelo programa. Esses são o ponto de partida obrigatório: aprofunde, contextualize na posição e combine com as outras cartas, mas nunca contradiga a referência nem a análise.
 - Use os significados tradicionais do Rider-Waite-Smith, considerando o simbolismo de cada carta, sua posição, sua orientação (normal ou invertida), a combinação das três cartas de cada pergunta, a predominância de naipes, a presença de Arcanos Maiores, padrões, contrastes e a conexão entre os cinco grupos.
 - Não faça novo sorteio, não troque, não acrescente e não omita cartas.
 - Não interprete cartas isoladamente sem considerar posição e influência das demais.
@@ -102,9 +104,14 @@ const FERRAMENTA = {
 };
 
 function montarEntrada(dados, tiragem) {
-  const linhas = tiragem.cartas.map(c =>
-    `Carta ${c.posicao} | Grupo ${c.grupo} — ${c.pergunta}${c.periodo ? ` (${c.periodo})` : ''} | ` +
-    `Função: ${c.funcao} | ${c.nome} | Arcano ${c.arcano}${c.naipe ? `, naipe de ${c.naipe}` : ''} | ${c.orientacao}`);
+  const linhas = tiragem.cartas.map(c => {
+    const sig = significadoDe(c);
+    return `Carta ${c.posicao} | Grupo ${c.grupo} — ${c.pergunta}${c.periodo ? ` (${c.periodo})` : ''}\n` +
+      `  Posição/função: ${c.funcao}\n` +
+      `  Carta: ${c.nome} | Arcano ${c.arcano}${c.naipe ? `, naipe de ${c.naipe}` : ''} | ${c.orientacao}\n` +
+      `  Palavras-chave: ${sig.chave}\n` +
+      `  Significado de referência (${c.orientacao.toLowerCase()}): ${sig.texto}`;
+  });
   return `DADOS DO CONSULENTE
 - Nome: ${dados.nome}
 - Gênero para concordância: ${dados.genero || 'não informado'}
@@ -113,7 +120,10 @@ function montarEntrada(dados, tiragem) {
 - Contexto financeiro informado: ${dados.contexto || 'não informado'}
 
 MESA DE TARÔ (tiragem ${tiragem.tiragem_id}, ${tiragem.baralho})
-${linhas.join('\n')}`;
+${linhas.join('\n\n')}
+
+ANÁLISE ESTRUTURAL DA MESA (calculada pelo programa)
+${analisarMesa(tiragem.cartas).map(n => '- ' + n).join('\n')}`;
 }
 
 const palavras = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
@@ -179,33 +189,59 @@ async function interpretarComIA(dados, tiragem) {
   throw ultimoErro;
 }
 
-// Modo de teste sem gastar créditos: MOCK=1
-function interpretacaoDeTeste(dados, tiragem) {
-  const t = s => `${s} Este é um texto de teste, gerado sem inteligência artificial, apenas para conferir layout, paginação e fluxo do programa antes de ligar a chave da API. `.repeat(2).trim();
+// Modo sem IA (MOCK=1): monta a leitura só com a base de significados.
+// Serve para testar o app sem gastar créditos; a leitura completa e combinada vem da IA.
+function interpretacaoSemIA(dados, tiragem) {
+  const nome = dados.nome.split(' ')[0];
+  const notas = analisarMesa(tiragem.cartas);
   const perguntas = [1, 2, 3, 4, 5].map(n => {
     const cs = tiragem.cartas.filter(c => c.grupo === n);
+    const sig = cs.map(significadoDe);
+    const maiores = cs.filter(c => c.arcano === 'Maior').length;
     return {
       numero: n,
-      significados: cs.map(c => t(`${c.nome} (${c.orientacao.toLowerCase()}) na posição de ${c.funcao}.`)),
-      juntas: t('Leitura combinada das três cartas.'),
-      para_voce: n === 4 ? `Caminho 1, se nada mudar: ${t('Tendência atual.')}\n\nCaminho 2, com as mudanças da tiragem: ${t('Possibilidade.')}` : t('Resposta direta ao consulente.'),
-      atencao: 'Ponto de atenção de teste.'
+      significados: cs.map((c, i) => `Na posição de ${c.funcao}, esta carta traz ${sig[i].chave}. ${sig[i].texto}`),
+      juntas: `As três cartas reúnem ${sig.map(x => x.chave.split(',')[0]).join(', ')}. ` +
+        (maiores >= 2 ? 'Com Arcanos Maiores em destaque, esta resposta fala de um tema de fundo, não só do momento. ' : '') +
+        `A primeira carta mostra o ponto de partida, a segunda o que o influencia e a terceira para onde a energia aponta.`,
+      para_voce: n === 4
+        ? `Caminho 1, se nada mudar: a energia de ${cs[0].nome}${cs[0].orientacao === 'Invertida' ? ' invertida' : ''} tende a continuar dando o tom. ${sig[1].texto}\n\nCaminho 2, com as mudanças da tiragem: trabalhando o que a carta ${cs[2].posicao} indica, abre-se espaço para ${sig[2].chave}.`
+        : `${sig[0].texto} ${sig[2].texto}`,
+      atencao: sig[1].texto
     };
   });
-  const b = titulo => ({ titulo, texto: t('Texto do diagnóstico.') });
-  const m = { texto: 'Resposta de teste do mapa.', cartas: 'Cartas de referência' };
+  const c = p => tiragem.cartas[p - 1];
+  const ref = (...ps) => ps.map(p => `${c(p).nome}${c(p).orientacao === 'Invertida' ? ' inv.' : ''}`).join(' · ');
+  const b = (titulo, ps) => ({ titulo, texto: ps.map(p => significadoDe(c(p)).texto).join(' ') + ' (' + ref(...ps) + ')' });
+  const m = (ps) => ({ texto: ps.map(p => significadoDe(c(p)).texto).join(' '), cartas: ref(...ps) });
   return {
     perguntas,
-    diagnostico: { momento: b('Reorganização'), bloqueio: b('Bloqueio de teste'), potencial: b('Potencial de teste'), oportunidade: b('Oportunidade de teste'), alerta: b('Alerta de teste') },
-    mapa: { onde_estou: m, o_que_impede: m, deixar_para_tras: m, fortalecer: m, caminho: m, potencial_transformacao: m },
-    plano: [1, 2, 3, 4].map(() => ({ objetivo: 'Objetivo de teste.', acoes: ['Ação um de teste.', 'Ação dois de teste.', 'Ação três de teste.'], pergunta: 'Pergunta de teste?', cartas: 'Cartas de referência' })),
-    conselho_final: `${dados.nome.split(' ')[0]}, ${t('Conselho final de teste.')} ${t('Mais um trecho.')}`,
-    afirmacao: 'Afirmação de teste em primeira pessoa.'
+    diagnostico: {
+      momento: { titulo: 'Leitura estrutural da mesa', texto: notas.join(' ') },
+      bloqueio: b('O que trava o crescimento', [7, 8, 9]),
+      potencial: b('O que pode favorecer', [12, 14]),
+      oportunidade: b('O que pode estar passando despercebido', [5, 2]),
+      alerta: b('O que pede cautela', [4, 11])
+    },
+    mapa: {
+      onde_estou: m([1]), o_que_impede: m([7, 8]), deixar_para_tras: m([13]),
+      fortalecer: m([14]), caminho: m([15]), potencial_transformacao: m([12])
+    },
+    plano: [[1, 2, 3], [7, 8, 9], [4, 5, 6], [13, 14, 15]].map(ps => ({
+      objetivo: `Trabalhar ${significadoDe(c(ps[0])).chave.split(',')[0]} e ${significadoDe(c(ps[2])).chave.split(',')[0]}.`,
+      acoes: ps.map(p => `Observe na sua rotina: ${significadoDe(c(p)).texto}`),
+      pergunta: `Onde ${significadoDe(c(ps[1])).chave.split(',')[0]} aparece na minha vida financeira hoje?`,
+      cartas: ref(...ps)
+    })),
+    conselho_final: `${nome}, esta leitura foi montada no modo sem IA, apenas com a base de significados das cartas sorteadas. ` +
+      `Ela mostra o que cada carta diz na posição em que caiu, mas a leitura completa, que combina as cartas entre si e conversa com a sua história, ` +
+      `aparece quando o modo de teste é desligado. ${significadoDe(c(15)).texto}`,
+    afirmacao: `Eu escolho ${significadoDe(c(14)).chave.split(',')[0]} e sigo na direção de ${significadoDe(c(15)).chave.split(',')[0]}.`
   };
 }
 
 async function interpretar(dados, tiragem) {
-  if (process.env.MOCK === '1') return interpretacaoDeTeste(dados, tiragem);
+  if (process.env.MOCK === '1') return interpretacaoSemIA(dados, tiragem);
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY não configurada');
   return interpretarComIA(dados, tiragem);
 }
